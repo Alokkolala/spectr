@@ -15,7 +15,7 @@ function App() {
           <div className="panel">Sidebar panels go here</div>
         </Sidebar>
         <div className="map-container">
-          <MapView />
+          <MapView vessels={[]} />
         </div>
       </div>
     </div>

@@ -3,6 +3,8 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MAP_CENTER, MAP_ZOOM, TILE_URL, TILE_ATTR, PORTS } from '../constants';
 import { RouteOverlay } from './RouteOverlay';
+import { VesselMarker } from './VesselMarker';
+import type { Vessel } from '../types';
 
 function createIcon(className: string) {
   return L.divIcon({
@@ -16,7 +18,11 @@ function createIcon(className: string) {
 const portIcon = createIcon('port-marker');
 const borderIcon = createIcon('border-marker');
 
-export function MapView() {
+interface Props {
+  vessels: Vessel[];
+}
+
+export function MapView({ vessels }: Props) {
   return (
     <MapContainer
       center={MAP_CENTER}
@@ -39,6 +45,10 @@ export function MapView() {
       ))}
 
       <RouteOverlay />
+
+      {vessels.map((v) => (
+        <VesselMarker key={v.mmsi} vessel={v} />
+      ))}
     </MapContainer>
   );
 }
