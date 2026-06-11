@@ -1,4 +1,7 @@
+import { useCallback, useState } from 'react';
 import { useAIS } from './hooks/useAIS';
+import type { MapBounds } from './hooks/useAIS';
+import { useVesselTrail } from './hooks/useVesselTrail';
 import { useWeather } from './hooks/useWeather';
 import { useCongestion } from './hooks/useCongestion';
 import { TopBar } from './components/TopBar';
@@ -11,9 +14,20 @@ import { VesselList } from './components/VesselList';
 import './App.css';
 
 function App() {
-  const { vessels, lastUpdated } = useAIS();
+  const [bounds, setBounds] = useState<MapBounds | null>(null);
+  const [selectedMmsi, setSelectedMmsi] = useState<number | null>(null);
+  const { vessels, lastUpdated } = useAIS(bounds);
+  const trail = useVesselTrail(vessels, selectedMmsi);
   const weather = useWeather();
   const borderStatus = useCongestion(weather);
+
+  const handleBoundsChange = useCallback((b: MapBounds) => {
+    setBounds(b);
+  }, []);
+
+  const handleSelectVessel = useCallback((mmsi: number | null) => {
+    setSelectedMmsi(mmsi);
+  }, []);
 
   return (
     <div className="app">
@@ -26,7 +40,13 @@ function App() {
           <VesselList vessels={vessels} />
         </Sidebar>
         <div className="map-container">
-          <MapView vessels={vessels} />
+          <MapView
+            vessels={vessels}
+            selectedMmsi={selectedMmsi}
+            trail={trail}
+            onBoundsChange={handleBoundsChange}
+            onSelectVessel={handleSelectVessel}
+          />
         </div>
       </div>
     </div>

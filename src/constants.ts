@@ -1,8 +1,8 @@
 import type { LatLngTuple } from 'leaflet';
 
-// Map defaults
-export const MAP_CENTER: LatLngTuple = [43.65, 51.16];
-export const MAP_ZOOM = 7;
+// Map defaults — world overview, user can zoom into any region
+export const MAP_CENTER: LatLngTuple = [30, 40];
+export const MAP_ZOOM = 3;
 
 // AIS bounding box: [[south, west], [north, east]]
 export const AIS_BBOX: [LatLngTuple, LatLngTuple] = [[37, 49], [47.5, 55]];

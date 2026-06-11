@@ -9,7 +9,7 @@ export function VesselList({ vessels }: Props) {
     <div className="panel">
       <div className="panel-title">Active Vessels</div>
       {vessels.length === 0 ? (
-        <p className="panel-label">Waiting for AIS data...</p>
+        <p className="panel-label">Waiting for vessel data...</p>
       ) : (
         <>
           <div className="vessel-list">

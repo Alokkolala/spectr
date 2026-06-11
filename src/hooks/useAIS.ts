@@ -1,83 +1,92 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Vessel } from '../types';
-import { AIS_BBOX, MAX_VESSELS } from '../constants';
 
-const AIS_WS_URL = 'wss://stream.aisstream.io/v0/stream';
-const RECONNECT_DELAY = 5000;
+export interface MapBounds {
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+}
 
-export function useAIS() {
+const VESSELS_API_URL = '/api/vessels';
+const POLL_INTERVAL_MS = 2 * 60 * 1000;
+const DEBOUNCE_MS = 400;
+
+type VesselsResponse = {
+  fetchedAt?: string;
+  vessels?: Vessel[];
+  source?: string;
+};
+
+function buildUrl(bounds: MapBounds | null): string {
+  if (!bounds) return VESSELS_API_URL;
+  const params = new URLSearchParams({
+    south: bounds.south.toFixed(4),
+    west: bounds.west.toFixed(4),
+    north: bounds.north.toFixed(4),
+    east: bounds.east.toFixed(4),
+  });
+  return `${VESSELS_API_URL}?${params}`;
+}
+
+function boundsKey(b: MapBounds | null): string {
+  if (!b) return '';
+  return `${b.south.toFixed(2)},${b.west.toFixed(2)},${b.north.toFixed(2)},${b.east.toFixed(2)}`;
+}
+
+export function useAIS(bounds: MapBounds | null) {
   const [vessels, setVessels] = useState<Vessel[]>([]);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const wsRef = useRef<WebSocket | null>(null);
-  const reconnectTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  // stable ref so ws.onclose can schedule a reconnect without a circular dependency
-  const connectRef = useRef<() => void>(() => {});
+  const pollTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const activeRef = useRef(true);
+  // Stable string key so the effect only re-runs when viewport actually changes
+  const key = boundsKey(bounds);
 
   useEffect(() => {
-    function connect() {
-      const apiKey = import.meta.env.VITE_AIS_KEY;
-      if (!apiKey) {
-        console.warn('VITE_AIS_KEY not set — AIS feed disabled');
-        return;
-      }
+    activeRef.current = true;
 
-      const ws = new WebSocket(AIS_WS_URL);
-      wsRef.current = ws;
-
-      ws.onopen = () => {
-        ws.send(JSON.stringify({
-          APIKey: apiKey,
-          BoundingBoxes: [AIS_BBOX],
-          FilterMessageTypes: ['PositionReport'],
-        }));
-      };
-
-      ws.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          const meta = data.MetaData;
-          const pos = data.Message?.PositionReport;
-          if (!meta || !pos) return;
-
-          const vessel: Vessel = {
-            mmsi: meta.MMSI,
-            name: meta.ShipName?.trim() || `MMSI ${meta.MMSI}`,
-            lat: meta.latitude,
-            lng: meta.longitude,
-            speed: pos.Sog ?? 0,
-            course: pos.Cog ?? 0,
-            destination: meta.Destination?.trim() || 'Unknown',
-            lastSeen: Date.now(),
-          };
-
-          setVessels((prev) => {
-            const filtered = prev.filter((v) => v.mmsi !== vessel.mmsi);
-            const updated = [vessel, ...filtered];
-            return updated.slice(0, MAX_VESSELS);
-          });
-          setLastUpdated(new Date());
-        } catch {
-          // skip malformed messages
+    async function fetchVessels() {
+      try {
+        const response = await fetch(buildUrl(bounds));
+        if (!response.ok) {
+          throw new Error(`Vessel request failed: ${response.status}`);
         }
-      };
 
-      ws.onclose = () => {
-        reconnectTimer.current = setTimeout(connectRef.current, RECONNECT_DELAY);
-      };
+        const payload = (await response.json()) as VesselsResponse;
+        if (!activeRef.current) return;
 
-      ws.onerror = () => {
-        ws.close();
-      };
+        setVessels(payload.vessels ?? []);
+        setLastUpdated(payload.fetchedAt ? new Date(payload.fetchedAt) : new Date());
+      } catch (error) {
+        if (!activeRef.current) return;
+        console.error('[vessels] Failed to fetch vessels:', error);
+      } finally {
+        if (activeRef.current) {
+          clearTimeout(pollTimerRef.current);
+          pollTimerRef.current = setTimeout(fetchVessels, POLL_INTERVAL_MS);
+        }
+      }
     }
 
-    connectRef.current = connect;
-    connect();
+    clearTimeout(debounceTimerRef.current);
+    clearTimeout(pollTimerRef.current);
+
+    if (key) {
+      // Viewport changed — debounce before fetching
+      debounceTimerRef.current = setTimeout(fetchVessels, DEBOUNCE_MS);
+    } else {
+      // No bounds yet (initial mount) — fetch immediately
+      pollTimerRef.current = setTimeout(fetchVessels, 0);
+    }
 
     return () => {
-      clearTimeout(reconnectTimer.current);
-      wsRef.current?.close();
+      activeRef.current = false;
+      clearTimeout(pollTimerRef.current);
+      clearTimeout(debounceTimerRef.current);
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   return { vessels, lastUpdated };
 }
