@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { TopBar } from './components/TopBar';
 import { Sidebar } from './components/Sidebar';
+import { MapView } from './components/MapView';
 import './App.css';
 
 function App() {
@@ -14,9 +15,7 @@ function App() {
           <div className="panel">Sidebar panels go here</div>
         </Sidebar>
         <div className="map-container">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-secondary)' }}>
-            Map placeholder
-          </div>
+          <MapView />
         </div>
       </div>
     </div>
