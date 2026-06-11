@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { BorderStatus, CongestionLevel, WeatherData } from '../types';
 
 function getCongestionLevel(pct: number): CongestionLevel {
@@ -25,17 +25,22 @@ function computeCongestion(windSpeed: number | null): BorderStatus {
 }
 
 export function useCongestion(weather: WeatherData | null) {
-  const [status, setStatus] = useState<BorderStatus>(() =>
-    computeCongestion(weather?.windSpeed ?? null)
-  );
+  // tick increments every minute to trigger recomputation of time-based congestion
+  const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    setStatus(computeCongestion(weather?.windSpeed ?? null));
     const id = setInterval(() => {
-      setStatus(computeCongestion(weather?.windSpeed ?? null));
+      setTick((t) => t + 1);
     }, 60_000);
     return () => clearInterval(id);
-  }, [weather?.windSpeed]);
+  }, []);
+
+  // recompute whenever wind speed or the minute tick changes
+  const status = useMemo(
+    () => computeCongestion(weather?.windSpeed ?? null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [weather?.windSpeed, tick],
+  );
 
   return status;
 }
