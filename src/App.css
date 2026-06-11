@@ -1,0 +1,293 @@
+/* ===== Layout ===== */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* ===== Top Bar ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 20px;
+  background: var(--surface);
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+  z-index: 1000;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-logo {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--text-heading);
+}
+
+.topbar-subtitle {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.topbar-time {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* ===== Main Area ===== */
+.main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  background: var(--bg);
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 500;
+}
+
+/* ===== Map ===== */
+.map-container {
+  flex: 1;
+  position: relative;
+}
+
+.map-container .leaflet-container {
+  height: 100%;
+  width: 100%;
+}
+
+/* ===== Panels (Cards) ===== */
+.panel {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s ease;
+}
+
+.panel:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+.panel-title {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.panel-stat {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text-heading);
+  line-height: 1.2;
+}
+
+.panel-label {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+/* ===== Congestion Indicators ===== */
+.congestion-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.congestion-dot.low { background: var(--green); }
+.congestion-dot.medium { background: var(--amber); }
+.congestion-dot.high { background: var(--red); }
+
+.congestion-label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.congestion-label.low { color: var(--green); }
+.congestion-label.medium { color: var(--amber); }
+.congestion-label.high { color: var(--red); }
+
+/* ===== Progress Bar ===== */
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 2px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+.progress-bar-fill.low { background: var(--green); }
+.progress-bar-fill.medium { background: var(--amber); }
+.progress-bar-fill.high { background: var(--red); }
+
+/* ===== Vessel List ===== */
+.vessel-list {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.vessel-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 12px;
+}
+
+.vessel-item:last-child {
+  border-bottom: none;
+}
+
+.vessel-name {
+  font-weight: 500;
+  color: var(--text-heading);
+}
+
+.vessel-dest {
+  color: var(--text-secondary);
+}
+
+.vessel-speed {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* ===== Vessel Pulse Marker ===== */
+.vessel-pulse {
+  width: 12px;
+  height: 12px;
+  background: var(--primary);
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4);
+  animation: pulse 2s ease-out infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(37, 99, 235, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+  }
+}
+
+/* ===== Port Markers ===== */
+.port-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--primary);
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  color: #fff;
+  font-size: 14px;
+}
+
+.border-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--amber);
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  color: #fff;
+  font-size: 14px;
+}
+
+/* ===== Route Line Animation ===== */
+.animated-route {
+  stroke-dasharray: 12, 8;
+  animation: dash 1.5s linear infinite;
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+/* ===== View All Button ===== */
+.view-all-btn {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  margin-top: 8px;
+  background: none;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--primary);
+  cursor: pointer;
+  text-align: center;
+  font-family: inherit;
+}
+
+.view-all-btn:hover {
+  background: #f8fafc;
+}
+
+/* ===== Weather Stats Row ===== */
+.weather-stats {
+  display: flex;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.weather-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.weather-stat .panel-stat {
+  font-size: 24px;
+}
+
+.weather-stat .panel-label {
+  font-size: 11px;
+  margin-top: 2px;
+}
