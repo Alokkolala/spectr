@@ -1,3 +1,5 @@
+export type VesselType = 'cargo' | 'tanker' | 'passenger' | 'fishing' | 'other';
+
 export interface Vessel {
   mmsi: number;
   name: string;
@@ -7,6 +9,7 @@ export interface Vessel {
   course: number;
   destination: string;
   lastSeen: number; // timestamp ms
+  type?: VesselType;
 }
 
 export interface WeatherData {
