@@ -2,6 +2,7 @@ import { MapContainer, TileLayer, Marker, Tooltip } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MAP_CENTER, MAP_ZOOM, TILE_URL, TILE_ATTR, PORTS } from '../constants';
+import { RouteOverlay } from './RouteOverlay';
 
 function createIcon(className: string) {
   return L.divIcon({
@@ -36,6 +37,8 @@ export function MapView() {
           </Tooltip>
         </Marker>
       ))}
+
+      <RouteOverlay />
     </MapContainer>
   );
 }
